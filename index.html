@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observatório — Educação, Ambiente & Alentejo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #2d6a4f;
+    --verde-claro: #e8f5ee;
+    --terra: #7f4f24;
+    --areia: #f8f4ed;
+    --cinza: #4a4a4a;
+    --cinza-claro: #e8e4dc;
+    --branco: #fdfcf9;
+    --sombra: rgba(45,106,79,0.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--areia);
+    color: var(--cinza);
+    min-height: 100vh;
+  }
+  header {
+    background: var(--verde);
+    color: white;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .header-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 0.5rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: white;
+    margin-bottom: 0.5rem;
+  }
+  header p {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.75);
+    font-weight: 300;
+  }
+  .header-meta {
+    margin-top: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    font-size: 0.72rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  #last-update {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+  }
+
+  nav {
+    background: var(--branco);
+    border-bottom: 1px solid var(--cinza-claro);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    background: none;
+    border: none;
+    padding: 0.9rem 1.2rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .nav-btn:hover { color: var(--verde); }
+  .nav-btn.active {
+    color: var(--verde);
+    border-bottom-color: var(--verde);
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--cinza-claro);
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--verde);
+  }
+  .count-badge {
+    font-size: 0.72rem;
+    background: var(--verde-claro);
+    color: var(--verde);
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .article-card {
+    background: var(--branco);
+    border: 1px solid var(--cinza-claro);
+    border-radius: 8px;
+    padding: 1.1rem 1.2rem;
+    transition: box-shadow 0.2s, transform 0.2s;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .article-card:hover {
+    box-shadow: 0 4px 16px var(--sombra);
+    transform: translateY(-2px);
+    border-color: rgba(45,106,79,0.25);
+  }
+  .article-source {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 0.4rem;
+  }
+  .article-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    color: #222;
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+  }
+  .article-date {
+    font-size: 0.72rem;
+    color: #aaa;
+    font-weight: 300;
+  }
+  .article-desc {
+    font-size: 0.8rem;
+    color: #666;
+    line-height: 1.5;
+    margin-top: 0.4rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 3rem;
+    color: #aaa;
+    font-size: 0.9rem;
+  }
+  .loading::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--cinza-claro);
+    border-top-color: var(--verde);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    background: #fff5f5;
+    border: 1px solid #fcc;
+    border-radius: 6px;
+    padding: 1rem;
+    font-size: 0.82rem;
+    color: #c00;
+    margin-bottom: 1rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    color: #bbb;
+    border-top: 1px solid var(--cinza-claro);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <p class="header-tag">Observatório de Feeds</p>
+    <h1>Educação · Ambiente · Alentejo</h1>
+    <p>Agregação diária de notícias e investigação para o Alto Alentejo</p>
+    <div class="header-meta">
+      <span class="badge">Alterações Climáticas</span>
+      <span class="badge">Sustentabilidade</span>
+      <span class="badge">Escolas PT</span>
+      <span class="badge">Alentejo</span>
+      <span class="badge">Papers</span>
+      <span id="last-update"></span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner" id="nav-tabs"></div>
+</nav>
+
+<main id="main-content"></main>
+
+<footer>
+  Observatório de Feeds · Alto Alentejo · atualizado automaticamente via GitHub Actions
+</footer>
+
+<script>
+const PROXY = 'https://api.allorigins.win/get?url=';
+
+const TEMAS = [
+  {
+    id: 'clima',
+    nome: 'Alterações Climáticas',
+    feeds: [
+      { nome: 'Climate Home News', url: 'https://www.climatechangenews.com/feed/' },
+      { nome: 'Carbon Brief', url: 'https://www.carbonbrief.org/feed' },
+      { nome: 'APA Portugal', url: 'https://apambiente.pt/feed' },
+    ]
+  },
+  {
+    id: 'sustentabilidade',
+    nome: 'Sustentabilidade',
+    feeds: [
+      { nome: 'GreenSavers', url: 'https://greensavers.sapo.pt/feed/' },
+      { nome: 'UNEP', url: 'https://www.unep.org/rss.xml' },
+      { nome: 'SDG Monitor', url: 'https://sdg.iisd.org/feed/' },
+    ]
+  },
+  {
+    id: 'escolas',
+    nome: 'Escolas Portugal',
+    feeds: [
+      { nome: 'Público Educação', url: 'https://feeds.feedburner.com/PublicoEducacao' },
+      { nome: 'Educare.pt', url: 'https://www.educare.pt/rss/noticias/' },
+      { nome: 'TSF Educação', url: 'https://www.tsf.pt/RSS/Sociedade.xml' },
+    ]
+  },
+  {
+    id: 'alentejo',
+    nome: 'Alentejo',
+    feeds: [
+      { nome: 'Rádio Portalegre', url: 'https://radiopordelagre.pt/feed/' },
+      { nome: 'Sul Informação', url: 'https://www.sulinformacao.pt/feed/' },
+      { nome: 'Jornal do Alentejo', url: 'https://www.jornaldoalentejo.pt/feed/' },
+    ]
+  },
+  {
+    id: 'papers',
+    nome: 'Papers & Investigação',
+    feeds: [
+      { nome: 'arXiv Env. Science', url: 'https://export.arxiv.org/rss/physics.ao-ph' },
+      { nome: 'RCAAP', url: 'https://www.rcaap.pt/oai?verb=ListRecords&metadataPrefix=oai_dc&set=com_10316_1' },
+      { nome: 'ERIC Education', url: 'https://eric.ed.gov/rss/recent.xml' },
+    ]
+  }
+];
+
+function parseDate(str) {
+  if (!str) return new Date(0);
+  return new Date(str);
+}
+
+function formatDate(d) {
+  if (!d || isNaN(d)) return '';
+  return d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function parseFeed(xmlText, sourceName) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  const items = [];
+  const nodes = doc.querySelectorAll('item, entry');
+  nodes.forEach(node => {
+    const title = node.querySelector('title')?.textContent?.trim() || '';
+    const link = node.querySelector('link')?.textContent?.trim()
+               || node.querySelector('link')?.getAttribute('href') || '#';
+    const desc = node.querySelector('description, summary, content')?.textContent?.replace(/<[^>]+>/g, '').trim() || '';
+    const pubDate = parseDate(
+      node.querySelector('pubDate, published, updated, dc\\:date')?.textContent
+    );
+    if (title) items.push({ title, link, desc, pubDate, source: sourceName });
+  });
+  return items;
+}
+
+async function fetchFeed(feed) {
+  try {
+    const url = PROXY + encodeURIComponent(feed.url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const data = await res.json();
+    return parseFeed(data.contents || '', feed.nome);
+  } catch { return []; }
+}
+
+function renderCard(item) {
+  const card = document.createElement('a');
+  card.className = 'article-card';
+  card.href = item.link;
+  card.target = '_blank';
+  card.rel = 'noopener noreferrer';
+  card.innerHTML = `
+    <p class="article-source">${item.source}</p>
+    <p class="article-title">${item.title}</p>
+    ${item.desc ? `<p class="article-desc">${item.desc.slice(0,180)}</p>` : ''}
+    <p class="article-date">${formatDate(item.pubDate)}</p>
+  `;
+  return card;
+}
+
+async function loadTema(tema, container) {
+  container.innerHTML = '<div class="loading">A carregar artigos…</div>';
+
+  const allResults = await Promise.all(tema.feeds.map(f => fetchFeed(f)));
+  const items = allResults.flat().sort((a, b) => b.pubDate - a.pubDate).slice(0, 30);
+
+  container.innerHTML = '';
+
+  const header = document.createElement('div');
+  header.className = 'section-header';
+  header.innerHTML = `<h2>${tema.nome}</h2><span class="count-badge">${items.length} artigos</span>`;
+  container.appendChild(header);
+
+  if (items.length === 0) {
+    container.insertAdjacentHTML('beforeend', '<p class="error-msg">Não foi possível carregar artigos. Verifica a tua ligação ou tenta mais tarde.</p>');
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'articles-grid';
+  items.forEach(item => grid.appendChild(renderCard(item)));
+  container.appendChild(grid);
+}
+
+function init() {
+  const nav = document.getElementById('nav-tabs');
+  const main = document.getElementById('main-content');
+  document.getElementById('last-update').textContent =
+    'Atualizado: ' + new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: '2-digit', month: 'long' });
+
+  const sections = {};
+  const loaded = {};
+
+  TEMAS.forEach((tema, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = tema.nome;
+    btn.dataset.id = tema.id;
+    nav.appendChild(btn);
+
+    const sec = document.createElement('section');
+    sec.className = 'section' + (i === 0 ? ' active' : '');
+    sec.id = 'sec-' + tema.id;
+    main.appendChild(sec);
+    sections[tema.id] = sec;
+  });
+
+  function activate(id) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+    document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + id));
+    if (!loaded[id]) {
+      loaded[id] = true;
+      const tema = TEMAS.find(t => t.id === id);
+      loadTema(tema, sections[id]);
+    }
+  }
+
+  nav.addEventListener('click', e => {
+    if (e.target.classList.contains('nav-btn')) activate(e.target.dataset.id);
+  });
+
+  activate(TEMAS[0].id);
+}
+
+init();
+</script>
+</body>
+</html>
